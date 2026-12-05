@@ -17,7 +17,7 @@
   ;; the app's meter, handed in: jobs added, runs by outcome and time, jobs running
   io.github.p4ulcristian/groundwork-metrics   {:git/tag "v0.1.7" :git/sha "53c7099"}
   ;; the settings, options and kinds, checked before anything runs
-  metosin/malli                 {:mvn/version "0.20.3"}
+  metosin/malli                 {:mvn/version "0.20.4"}
   ;; the schedules' cron lines, read as Unix cron reads them, and their next times
   ;; (it brings slf4j-api, on the path already through groundwork-postgres)
   com.cronutils/cron-utils      {:mvn/version "9.2.1"}}
