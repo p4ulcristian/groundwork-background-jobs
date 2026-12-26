@@ -100,7 +100,7 @@ kind this server doesn't run is counted as `"other"`.
    :timeout-ms 600000 :attempts 3})
 
 (postgres/migrate! pool {:tables     (into app-tables background-jobs/background-jobs-tables)
-                       :extensions [] :functions [] :views []}
+                       :extensions [] :provider-extensions [] :functions [] :views []}
                  changes migrate-options) ; groundwork-postgres's migrate! options
 
 (def workers (background-jobs/start-workers! pool {:shaper                      shaper

@@ -91,7 +91,7 @@
    [groundwork-logs.api :as logs]
    [groundwork-shaped-json.api :as shaped-json])
   (:import
-   (java.time Instant OffsetDateTime ZoneOffset)
+   (java.time Instant)
    (java.util.concurrent ArrayBlockingQueue Semaphore TimeUnit)))
 
 (defn- make-query [file-name]
@@ -108,9 +108,6 @@
 (def ^:private update-schedule        (make-query "update_schedule_next_at.sql"))
 (def ^:private find-background-jobs-in-state     (make-query "find_background_jobs_in_state.sql"))
 (def ^:private update-background-job-to-run-again (make-query "update_background_job_to_run_again.sql"))
-
-(defn- turn-instant-into-utc [^Instant instant]
-  (OffsetDateTime/ofInstant instant ZoneOffset/UTC))
 
 (defn- turn-kind-name-into-text [kind-name]
   (subs (str kind-name) 1))
@@ -200,7 +197,7 @@
         {:keys [added] :as row} (postgres/find-one-row pool-or-transaction insert-background-job
                                                      {:background-job/kind         (turn-kind-name-into-text name)
                                                       :background-job/params       (turn-params-into-json-text shaper name params-shape params)
-                                                      :background-job/run-at       (turn-instant-into-utc (.plusMillis (Instant/now) (long run-in-ms)))
+                                                      :background-job/run-at       (.plusMillis (Instant/now) (long run-in-ms))
                                                       :background-job/max-attempts attempts
                                                       :background-job/timeout-ms   timeout-ms
                                                       :background-job/key          key})]
@@ -320,8 +317,7 @@
         (add-background-job-to-queue! transaction kind params {:shaper shaper :meter meter :run-in-ms 0 :key nil})
         (postgres/run-statement! transaction update-schedule
                                {:background-job-schedule/key     key
-                                :background-job-schedule/next-at (turn-instant-into-utc
-                                                                  (cron/find-next-time-for-cron-line cron (Instant/now)))})))))
+                                :background-job-schedule/next-at (cron/find-next-time-for-cron-line cron (Instant/now))})))))
 
 (defn- run-dispatcher!
   "Until stopped: queue due schedules, queue stuck background jobs again, and give
@@ -429,8 +425,7 @@
       (doseq [[key {:keys [cron]}] schedules-by-key]
         (postgres/run-statement! pool insert-schedule
                                {:background-job-schedule/key     key
-                                :background-job-schedule/next-at (turn-instant-into-utc
-                                                                  (cron/find-next-time-for-cron-line cron (Instant/now)))}))
+                                :background-job-schedule/next-at (cron/find-next-time-for-cron-line cron (Instant/now))}))
       (assoc running
              :dispatcher (Thread/startVirtualThread #(run-dispatcher! running))
              :forgetter  (Thread/startVirtualThread #(run-forgetter! running))))))

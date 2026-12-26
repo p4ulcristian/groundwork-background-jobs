@@ -88,7 +88,7 @@
 
 (defn- make-tables-afresh! [pool]
   (run-sql! pool "DROP SCHEMA IF EXISTS groundwork_background_jobs CASCADE; DROP SCHEMA IF EXISTS groundwork_postgres CASCADE")
-  @(:slow-part (postgres/migrate! pool {:tables background-jobs/background-jobs-tables :extensions [] :functions [] :views []} []
+  @(:slow-part (postgres/migrate! pool {:tables background-jobs/background-jobs-tables :extensions [] :provider-extensions [] :functions [] :views []} []
                                 {:instant-part {:statement-timeout-ms 5000 :lock-timeout-ms 5000}
                                  :slow-part    {:statement-timeout-ms :none :lock-timeout-ms 5000}
                                  :log          (fn [_ _ _])})))
